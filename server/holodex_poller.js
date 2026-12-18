@@ -1,3 +1,4 @@
+
 import { STREAM_STATUS, STREAM_TYPE } from "../common/enums"
 
 import { fetchWithTimeout } from "../common/utils"
@@ -14,10 +15,24 @@ function createWatchURL(videoID) {
     return `https://www.youtube.com/watch?v=${videoID}`
 }
 
+function offlineResult(error = null) {
+    return {
+        error,
+        result: {
+            live: STREAM_STATUS.OFFLINE,
+            title: null,
+            videoLink: null,
+            streamStartTime: null,
+            thumbnail: null,
+            isMembersOnly: false,
+            streamType: STREAM_TYPE.LIVE_STREAM
+        }
+    }
+}
+
 export async function pollHolodexLivestreamStatus() {
     let res
 
-    // Fetch livestream information from Holodex
     try {
         res = await fetchWithTimeout(
             createPollRoute(process.env.WATCH_CHANNEL_ID),
@@ -26,71 +41,43 @@ export async function pollHolodexLivestreamStatus() {
                     "X-APIKEY": process.env.HOLODEX_API_KEY
                 }
             },
-            15000,
+            5000,
             "Get Holodex Livestream Info"
         )
     } catch (e) {
         console.error("[Holodex] Request failed:", e)
-
-        return {
-            error: e.toString(),
-            result: null
-        }
+        return offlineResult(e.toString())
     }
 
-    // Check HTTP response
-    if (res.status !== 200) {
-        return {
-            error: `HTTP status: ${res.status}`,
-            result: null
-        }
+    if (!res.ok) {
+        console.error("[Holodex] HTTP error:", res.status)
+        return offlineResult(`HTTP status: ${res.status}`)
     }
 
-    // Parse response safely
     let streams
 
     try {
         streams = await res.json()
     } catch (e) {
         console.error("[Holodex] Failed to parse response:", e)
-
-        return {
-            error: e.toString(),
-            result: null
-        }
+        return offlineResult(e.toString())
     }
 
     if (!Array.isArray(streams)) {
-        return {
-            error: "Invalid Holodex response",
-            result: null
-        }
+        console.error("[Holodex] Invalid response:", streams)
+        return offlineResult("Invalid Holodex response")
     }
 
-    // No upcoming or live streams
-    if (!streams.length) {
-        return {
-            error: null,
-            result: {
-                live: STREAM_STATUS.OFFLINE,
-                title: null,
-                videoLink: null,
-                streamStartTime: null,
-                thumbnail: null,
-                isMembersOnly: false,
-                streamType: STREAM_TYPE.LIVE_STREAM
-            }
-        }
+    if (streams.length === 0) {
+        return offlineResult()
     }
 
-    const nowMS = new Date().getTime()
+    const nowMS = Date.now()
 
     let minStream = null
     let minWait = 0
 
-    for (const i in streams) {
-        const stream = streams[i]
-
+    for (const stream of streams) {
         if (stream.status === "live") {
             minStream = stream
             break
@@ -110,20 +97,8 @@ export async function pollHolodexLivestreamStatus() {
         }
     }
 
-    // No valid stream found
     if (minStream === null) {
-        return {
-            error: null,
-            result: {
-                live: STREAM_STATUS.OFFLINE,
-                title: null,
-                videoLink: null,
-                streamStartTime: null,
-                thumbnail: null,
-                isMembersOnly: false,
-                streamType: STREAM_TYPE.LIVE_STREAM
-            }
-        }
+        return offlineResult()
     }
 
     let computedStatus = STREAM_STATUS.INDETERMINATE
