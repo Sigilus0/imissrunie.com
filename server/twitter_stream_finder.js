@@ -123,10 +123,12 @@ function parseISO8601Duration(s) {
 }
 
 async function extractStreamInfo(videoResponseList, onlyForChannel) {
+    // Accept either a single channel ID or an array of allowed channel IDs.
+    const allowedChannelIDs = Array.isArray(onlyForChannel) ? onlyForChannel : [onlyForChannel]
     return videoResponseList.map((item) => {
         console.debug("[extractStreamInfo]", "considering video", item.snippet.title)
         let start
-        if (!(start = item.liveStreamingDetails?.scheduledStartTime) || item.snippet.channelId !== onlyForChannel) {
+        if (!(start = item.liveStreamingDetails?.scheduledStartTime) || !allowedChannelIDs.includes(item.snippet.channelId)) {
             console.debug("[extractStreamInfo]", "returning null because video is on wrong channel or has no start time")
             return null
         }

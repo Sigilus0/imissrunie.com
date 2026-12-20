@@ -30,12 +30,16 @@ function offlineResult(error = null) {
     }
 }
 
-export async function pollHolodexLivestreamStatus() {
+export async function pollHolodexLivestreamStatus(channelID = process.env.WATCH_CHANNEL_ID) {
+    if (!channelID) {
+        return offlineResult("No channel ID configured")
+    }
+
     let res
 
     try {
         res = await fetchWithTimeout(
-            createPollRoute(process.env.WATCH_CHANNEL_ID),
+            createPollRoute(channelID),
             {
                 headers: {
                     "X-APIKEY": process.env.HOLODEX_API_KEY

@@ -18,8 +18,14 @@ async function revalidateCachedStream(coordinator, streamInfo, age) {
         return streamInfo
     }
 
-    const match = /\?v=(.{11})/.exec(streamInfo.videoLink)
-    const { result, error } = await getStreamInfos([match[1]], process.env.WATCH_CHANNEL_ID)
+    const match = /\?v=(.{11})/.exec(streamInfo.videoLink || "")
+    if (!match) {
+        return null
+    }
+    // Accept a refreshed stream from either watched channel (primary or second).
+    // Twitter discovery remains primary-channel only; this is only for cache revalidation.
+    const allowedChannelIDs = [process.env.WATCH_CHANNEL_ID, process.env.WATCH_CHANNEL_ID_2].filter(Boolean)
+    const { result, error } = await getStreamInfos([match[1]], allowedChannelIDs)
     if (error) {
         return null
     }
@@ -63,12 +69,47 @@ export async function getPastStream() {
     return pastStreamResult
 }
 
+function chooseEarliestUpcoming(first, second) {
+    // Prefer a successful result over an errored one.
+    if (first.error && !second.error) {
+        return second
+    }
+    if (second.error && !first.error) {
+        return first
+    }
+    const firstStart = first.result?.streamStartTime?.getTime?.()
+    const secondStart = second.result?.streamStartTime?.getTime?.()
+    if (!firstStart && !secondStart) {
+        return first
+    }
+    if (firstStart && secondStart) {
+        return firstStart <= secondStart ? first : second
+    }
+    return firstStart ? first : second
+}
+
 export async function getLiveStreamData(mockKey) {    
     let apiVal
     if (process.env.USE_DUMMY_DATA === "true") {
         apiVal = await pollLivestreamStatusDummy(process.env.WATCH_CHANNEL_ID, mockKey)
     } else {
-        apiVal = await pollHolodexLivestreamStatus(process.env.WATCH_CHANNEL_ID)
+        const primary = await pollHolodexLivestreamStatus(process.env.WATCH_CHANNEL_ID)
+        if (primary.result?.live === STREAM_STATUS.LIVE) {
+            return primary
+        }
+
+        // Only poll the second channel if it is configured.
+        if (!process.env.WATCH_CHANNEL_ID_2) {
+            return primary
+        }
+
+        const secondary = await pollHolodexLivestreamStatus(process.env.WATCH_CHANNEL_ID_2)
+        if (secondary.result?.live === STREAM_STATUS.LIVE) {
+            return secondary
+        }
+
+        // Neither channel is live: return the next most proximate upcoming stream.
+        return chooseEarliestUpcoming(primary, secondary)
     }
 
     return apiVal
