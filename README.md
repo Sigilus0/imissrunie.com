@@ -5,6 +5,8 @@ or the actual environment of your server process:
 
 - `WATCH_CHANNEL_ID=XXXX` sets the youtube channel to check for livestream status. Copy
   only the part after /channel/ in the URL (i.e. the `UC...` part)
+- `WATCH_CHANNEL_ID_2=XXXX` optional second youtube channel to also pull data from. Copy
+  only the part after /channel/ in the URL (i.e. the `UC...` part)
 - `USE_DUMMY_DATA=true` returns fake stream status instead of scraping YT. See 
   getServerSideProps in pages/index.js.
 - `PUBLIC_HOST=XXXX` sets the external hostname of the site (e.g. "https://imissfauna.com").
@@ -18,6 +20,7 @@ or the actual environment of your server process:
   your account to be approved as a Twitter dev.
 - `WATCH_CHANNEL_HANDLE=@xxxx` sets the channel link at the bottom of the page. If unset,
   uses the old /channel/... URL format.
+- `CRON_SECRET_KEY` sets the secret key for accessing /vod_picker?key=XXXX 
 
 One of the following variable sets are needed to configure the database:
 

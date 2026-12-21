@@ -20,10 +20,12 @@ export default async function handler(req, res) {
 
     // Re-fetch server-side so the client cannot spoof title/thumbnail/date.
     const { result, error } = await fetchVideoInfo(videoId)
+    console.debug("[vod_picker/add]", "videoId:", videoId, "error:", error)
     if (error === "NOT_FOUND") {
         return res.status(404).json({ error: "NOT_FOUND", result: null })
     }
     if (error) {
+        console.error("[vod_picker/add]", "fetchVideoInfo failed:", error)
         return res.status(502).json({ error: "API_ERROR", result: null })
     }
     if (!isAllowedChannel(result.channelId)) {

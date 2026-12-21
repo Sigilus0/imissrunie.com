@@ -40,6 +40,7 @@ export async function fetchVideoInfo(videoId) {
     }
 
     try {
+        console.debug("[fetchVideoInfo]", "videoId:", videoId, "apiKey set:", !!apiKey)
         const res = await fetchWithTimeout(
             `https://youtube.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,status&id=${encodeURIComponent(videoId)}&key=${apiKey}`,
             { headers: { Accept: "application/json" } },
@@ -47,6 +48,13 @@ export async function fetchVideoInfo(videoId) {
             "VOD Picker - Fetch Video"
         )
         if (res.status !== 200) {
+            console.error("[fetchVideoInfo]", "non-200 status:", res.status, "videoId:", videoId)
+            try {
+                const body = await res.json()
+                console.error("[fetchVideoInfo]", "error body:", JSON.stringify(body))
+            } catch (e) {
+                console.error("[fetchVideoInfo]", "could not parse error body:", e)
+            }
             return { error: `HTTP status: ${res.status}`, result: null }
         }
         const data = await res.json()
