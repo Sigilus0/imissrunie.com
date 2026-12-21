@@ -1,7 +1,9 @@
 import { getDatabase } from "../../../../server/data_sources"
 
 function isAuthorized(req) {
-    return process.env.CRON_SECRET_KEY && req.query.key === process.env.CRON_SECRET_KEY
+    const envKey = process.env.CRON_SECRET_KEY?.trim()
+    const queryKey = typeof req.query.key === "string" ? req.query.key.trim() : req.query.key
+    return !!envKey && queryKey === envKey
 }
 
 export default async function handler(req, res) {

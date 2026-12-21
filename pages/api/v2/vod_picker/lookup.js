@@ -2,7 +2,10 @@ import { getDatabase } from "../../../../server/data_sources"
 import { extractVideoId, fetchVideoInfo, isAllowedChannel } from "../../../../server/vod_fetcher"
 
 function isAuthorized(req) {
-    return process.env.CRON_SECRET_KEY && req.query.key === process.env.CRON_SECRET_KEY
+    const envKey = process.env.CRON_SECRET_KEY?.trim()
+    const queryKey = typeof req.query.key === "string" ? req.query.key.trim() : req.query.key
+    console.log("[vod_picker/lookup] auth check", "envKey length:", envKey?.length, "queryKey length:", queryKey?.length, "match:", envKey === queryKey, "envKey:", envKey, "queryKey:", queryKey)
+    return !!envKey && queryKey === envKey
 }
 
 export default async function handler(req, res) {

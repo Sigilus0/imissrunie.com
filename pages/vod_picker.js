@@ -55,7 +55,7 @@ export default function VodPicker(props) {
 
     const { mutate } = useSWRConfig()
     const { data } = useSWR(
-        props.authorized ? `${API_ROUTES.VOD_PICKER_LIST}?key=${props.key}` : null,
+        props.authorized ? `${API_ROUTES.VOD_PICKER_LIST}?key=${encodeURIComponent(props.key)}` : null,
         (url) => fetch(url).then((r) => r.json()),
         {
             fallbackData: { result: { vods: props.vods || [] } },
@@ -67,12 +67,13 @@ export default function VodPicker(props) {
     const vods = data?.result?.vods ?? props.vods ?? []
 
     async function handleFetch() {
+        console.log("[vod_picker] handleFetch", "authorized:", props.authorized, "key length:", props.key?.length, "key:", props.key)
         if (!url.trim()) return
         setFetching(true)
         setPreview(null)
         setMessage("")
         try {
-            const res = await fetch(`${API_ROUTES.VOD_PICKER_LOOKUP}?key=${props.key}`, {
+            const res = await fetch(`${API_ROUTES.VOD_PICKER_LOOKUP}?key=${encodeURIComponent(props.key)}`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ url }),
@@ -95,7 +96,7 @@ export default function VodPicker(props) {
         if (!preview || !preview.channelAllowed) return
         setAdding(true)
         try {
-            const res = await fetch(`${API_ROUTES.VOD_PICKER_ADD}?key=${props.key}`, {
+            const res = await fetch(`${API_ROUTES.VOD_PICKER_ADD}?key=${encodeURIComponent(props.key)}`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ url }),
@@ -110,7 +111,7 @@ export default function VodPicker(props) {
                 setPreview(null)
                 setUrl("")
                 // Refresh the list from the server without losing the success message.
-                mutate(`${API_ROUTES.VOD_PICKER_LIST}?key=${props.key}`)
+                mutate(`${API_ROUTES.VOD_PICKER_LIST}?key=${encodeURIComponent(props.key)}`)
             }
         } catch {
             setMessage(lang.VodPicker.ErrorApi)
