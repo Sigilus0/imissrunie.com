@@ -64,6 +64,7 @@ AllStrings["en"] = {
         ErrorWrongChannel: "This video is not from an allowed channel.",
         ErrorApi: "YouTube API error. Please try again.",
         ErrorUnauthorized: "Not authorized.",
+        TokenExpired: "Preview expired. Please fetch again.",
         UploadDateLabel: "Uploaded on {0}"
     },
 

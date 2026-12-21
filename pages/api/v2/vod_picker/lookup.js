@@ -1,5 +1,5 @@
 import { getDatabase } from "../../../../server/data_sources"
-import { extractVideoId, fetchVideoInfo, isAllowedChannel } from "../../../../server/vod_fetcher"
+import { extractVideoId, fetchVideoInfo, isAllowedChannel, createPreviewToken } from "../../../../server/vod_fetcher"
 
 function isAuthorized(req) {
     const envKey = process.env.CRON_SECRET_KEY?.trim()
@@ -36,6 +36,7 @@ export default async function handler(req, res) {
     try {
         const existing = await coordinator.getVodById(videoId)
         await coordinator.teardown()
+        const channelAllowed = isAllowedChannel(result.channelId)
         return res.status(200).json({
             error: false,
             result: {
@@ -46,8 +47,9 @@ export default async function handler(req, res) {
                 length_seconds: result.length_seconds,
                 members_only: result.members_only,
                 channelId: result.channelId,
-                channelAllowed: isAllowedChannel(result.channelId),
+                channelAllowed,
                 alreadyInDb: !!existing,
+                token: channelAllowed ? createPreviewToken(result) : null,
             },
         })
     } catch (e) {

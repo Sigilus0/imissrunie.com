@@ -99,11 +99,11 @@ export default function VodPicker(props) {
             const res = await fetch(`${API_ROUTES.VOD_PICKER_ADD}?key=${encodeURIComponent(props.authKey)}`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ url }),
+                body: JSON.stringify({ token: preview.token }),
             })
             const json = await res.json()
             if (json.error) {
-                setMessage(json.error === "WRONG_CHANNEL" ? lang.VodPicker.ErrorWrongChannel : lang.VodPicker.ErrorApi)
+                setMessage(json.error === "WRONG_CHANNEL" ? lang.VodPicker.ErrorWrongChannel : json.error === "EXPIRED" ? lang.VodPicker.TokenExpired : lang.VodPicker.ErrorApi)
             } else if (json.result?.alreadyInDb) {
                 setMessage(lang.VodPicker.AlreadyInDb)
             } else if (json.result?.added) {
