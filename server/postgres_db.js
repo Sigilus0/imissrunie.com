@@ -112,6 +112,45 @@ export class PostgresCoordinator {
         return res.rows[0]
     }
 
+    async listVods() {
+        console.debug("[listVods]", "enter")
+        let res
+        try {
+            res = await this.connection.query(`SELECT video_link, title, thumbnail, uploaded_date, length_seconds, members_only FROM vod ORDER BY uploaded_date DESC`)
+        } catch (e) {
+            console.error("[listVods]", "query error:", e)
+            return []
+        }
+        console.debug("[listVods]", "exit")
+        return res.rows
+    }
+
+    async getVodById(videoId) {
+        console.debug("[getVodById]", "enter", videoId)
+        let res
+        try {
+            res = await this.connection.query(`SELECT video_link, title, thumbnail, uploaded_date FROM vod WHERE video_link = $1 LIMIT 1`, [videoId])
+        } catch (e) {
+            console.error("[getVodById]", "query error:", e)
+            return undefined
+        }
+        console.debug("[getVodById]", "exit")
+        return res.rows[0]
+    }
+
+    async insertVod(vod) {
+        console.debug("[insertVod]", "enter", vod.video_link)
+        const ts = Date.now()
+        try {
+            await this.connection.query(`INSERT INTO vod VALUES ($1, $2, $3, $4, $5, $6, $7)`, [vod.video_link, vod.title, vod.thumbnail, vod.uploaded_date, vod.length_seconds || 0, !!vod.members_only, ts])
+        } catch (e) {
+            console.error("[insertVod]", "query error:", e)
+            return false
+        }
+        console.debug("[insertVod]", "exit")
+        return true
+    }
+
     async transaction(f) {
         let retVal
         try {

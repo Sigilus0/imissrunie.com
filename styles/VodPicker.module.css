@@ -1,0 +1,142 @@
+.site {
+    max-width: 800px;
+    text-align: center;
+    margin: 1rem auto;
+    padding: 1rem;
+}
+
+.formBox {
+    background: linear-gradient(rgba(247, 140, 172, 0.3) 0%, rgb(247, 140, 172) 100%);
+    border: 1px solid rgb(207, 117, 137);
+    border-radius: 6px;
+    padding: 1rem;
+    margin: 2rem auto;
+    max-width: 480px;
+    width: 100%;
+    text-align: left;
+}
+
+.formBox label {
+    display: block;
+    font-weight: bold;
+    color: rgb(105, 66, 90);
+    text-transform: uppercase;
+    font-size: 80%;
+    margin-bottom: 0.5rem;
+}
+
+.formBox input {
+    width: 100%;
+    padding: 0.6rem;
+    border: 1px solid rgb(207, 117, 137);
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+.previewBox {
+    background: linear-gradient(rgba(247, 140, 172, 0.3) 0%, rgb(247, 140, 172) 100%);
+    border: 1px solid rgb(207, 117, 137);
+    border-radius: 6px;
+    padding: 1rem;
+    margin: 2rem auto;
+    max-width: 480px;
+    width: 100%;
+    text-align: left;
+}
+
+.previewBox img {
+    border-radius: 3px;
+    border: 1px solid rgb(207, 117, 137);
+    margin-left: 0.8rem;
+}
+
+.previewBox p {
+    margin: 0.5rem 0;
+}
+
+.previewBox a {
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.previewBox a:hover {
+    text-decoration: underline;
+}
+
+.previewBox .good {
+    color: rgb(37, 120, 37);
+    font-weight: bold;
+}
+
+.previewBox .bad {
+    color: rgb(180, 30, 30);
+    font-weight: bold;
+}
+
+.listGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+    max-width: 800px;
+    margin: 0 auto;
+    text-align: left;
+}
+
+.listItem {
+    background: linear-gradient(rgba(247, 140, 172, 0.3) 0%, rgb(247, 140, 172) 100%);
+    border: 1px solid rgb(207, 117, 137);
+    border-radius: 6px;
+    padding: 0.8rem;
+}
+
+.listItem img {
+    width: 100%;
+    border-radius: 3px;
+    border: 1px solid rgb(207, 117, 137);
+}
+
+.listItem a {
+    font-weight: bold;
+    text-decoration: none;
+    display: block;
+    margin-top: 0.5rem;
+}
+
+.listItem a:hover {
+    text-decoration: underline;
+}
+
+.listItem small {
+    color: rgb(105, 66, 90);
+    font-size: 80%;
+}
+
+.bigButton {
+    display: inline-block;
+    background: linear-gradient(rgb(200, 70, 101) 0%, rgb(175, 36, 66) 100%);
+    border: 1px solid #792438;
+    border-radius: 6px;
+    padding: 0.8rem 1.2rem;
+    margin: 1rem auto;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.bigButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.errorBox {
+    background: black;
+    border: 1px solid black;
+    border-radius: 6px;
+    padding: 1rem;
+    margin: 2rem auto;
+    max-width: 480px;
+    width: 100%;
+    color: rgb(235, 235, 235);
+    text-align: left;
+}

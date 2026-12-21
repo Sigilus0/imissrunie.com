@@ -88,6 +88,43 @@ export class SQLiteCoordinator {
         })
     }
 
+    listVods() {
+        return new Promise((resolve, reject) => {
+            this.connection.all(`SELECT video_link, title, thumbnail, uploaded_date, length_seconds, members_only FROM vod ORDER BY uploaded_date DESC`, (err, rows) => {
+                if (err) {
+                    console.error("[listVods]", "query error:", err)
+                    return resolve([])
+                }
+                resolve(rows || [])
+            })
+        })
+    }
+
+    getVodById(videoId) {
+        return new Promise((resolve, reject) => {
+            this.connection.get(`SELECT video_link, title, thumbnail, uploaded_date FROM vod WHERE video_link = ? LIMIT 1`, [videoId], (err, row) => {
+                if (err) {
+                    console.error("[getVodById]", "query error:", err)
+                    return resolve(undefined)
+                }
+                resolve(row)
+            })
+        })
+    }
+
+    insertVod(vod) {
+        return new Promise((resolve, reject) => {
+            const ts = Date.now()
+            this.connection.run(`INSERT INTO vod VALUES (?, ?, ?, ?, ?, ?, ?)`, [vod.video_link, vod.title, vod.thumbnail, vod.uploaded_date, vod.length_seconds || 0, vod.members_only ? 1 : 0, ts], (err) => {
+                if (err) {
+                    console.error("[insertVod]", "query error:", err)
+                    return resolve(false)
+                }
+                resolve(true)
+            })
+        })
+    }
+
     async transaction(f) {
         return await f(this)
     }

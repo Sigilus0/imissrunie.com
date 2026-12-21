@@ -47,6 +47,26 @@ AllStrings["en"] = {
         },
     },
 
+    VodPicker: {
+        PageTitle: "VOD Picker",
+        SMMetaDescription: "Add a VOD to the database.",
+        FormCaption: "Paste a YouTube URL",
+        FetchButton: "Fetch",
+        ConfirmButton: "Confirm & Add",
+        CancelButton: "Cancel",
+        ListHeading: "Existing VODs",
+        NoVodsText: "No VODs found.",
+        ChannelMatch: "Channel match",
+        AlreadyInDb: "Already in database",
+        AddedSuccess: "Added to database.",
+        ErrorInvalidUrl: "That URL does not contain a valid YouTube video ID.",
+        ErrorNotFound: "Video not found on YouTube.",
+        ErrorWrongChannel: "This video is not from an allowed channel.",
+        ErrorApi: "YouTube API error. Please try again.",
+        ErrorUnauthorized: "Not authorized.",
+        UploadDateLabel: "Uploaded on {0}"
+    },
+
     Countdowns: {
         VideoBox: {
             immediate: "(Now!)",
