@@ -78,12 +78,14 @@ export default function VodPicker(props) {
                 body: JSON.stringify({ url }),
             })
             const json = await res.json()
+            console.log("[vod_picker] lookup response", "status:", res.status, "json:", json)
             if (json.error) {
-                setMessage(json.error === "INVALID_URL" ? lang.VodPicker.ErrorInvalidUrl : json.error === "NOT_FOUND" ? lang.VodPicker.ErrorNotFound : lang.VodPicker.ErrorApi)
+                setMessage(json.error === "INVALID_URL" ? lang.VodPicker.ErrorInvalidUrl : json.error === "NOT_FOUND" ? lang.VodPicker.ErrorNotFound : json.error === "UNAUTHORIZED" ? lang.VodPicker.ErrorUnauthorized : lang.VodPicker.ErrorApi)
             } else {
                 setPreview(json.result)
             }
-        } catch {
+        } catch (e) {
+            console.error("[vod_picker] lookup fetch failed", e)
             setMessage(lang.VodPicker.ErrorApi)
         }
         setFetching(false)
