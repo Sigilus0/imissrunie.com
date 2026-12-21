@@ -4,7 +4,6 @@ import { extractVideoId, fetchVideoInfo, isAllowedChannel } from "../../../../se
 function isAuthorized(req) {
     const envKey = process.env.CRON_SECRET_KEY?.trim()
     const queryKey = typeof req.query.key === "string" ? req.query.key.trim() : req.query.key
-    console.log("[vod_picker/lookup] auth check", "envKey length:", envKey?.length, "queryKey length:", queryKey?.length, "match:", envKey === queryKey, "envKey:", envKey, "queryKey:", queryKey)
     return !!envKey && queryKey === envKey
 }
 

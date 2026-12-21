@@ -21,7 +21,7 @@ export async function getServerSideProps({ req, res, query }) {
         return {
             props: {
                 authorized: true,
-                key: query.key,
+                authKey: query.key,
                 vods: vods.map((v) => ({
                     videoId: v.video_link,
                     link: `https://www.youtube.com/watch?v=${v.video_link}`,
@@ -36,7 +36,7 @@ export async function getServerSideProps({ req, res, query }) {
     } catch (e) {
         console.error("[vod_picker]", e)
         await coordinator.teardown()
-        return { props: { authorized: true, key: query.key, vods: [], channelLink: `https://www.youtube.com/channel/${process.env.WATCH_CHANNEL_ID}` } }
+        return { props: { authorized: true, authKey: query.key, vods: [], channelLink: `https://www.youtube.com/channel/${process.env.WATCH_CHANNEL_ID}` } }
     }
 }
 
@@ -55,7 +55,7 @@ export default function VodPicker(props) {
 
     const { mutate } = useSWRConfig()
     const { data } = useSWR(
-        props.authorized ? `${API_ROUTES.VOD_PICKER_LIST}?key=${encodeURIComponent(props.key)}` : null,
+        props.authorized ? `${API_ROUTES.VOD_PICKER_LIST}?key=${encodeURIComponent(props.authKey)}` : null,
         (url) => fetch(url).then((r) => r.json()),
         {
             fallbackData: { result: { vods: props.vods || [] } },
@@ -67,13 +67,13 @@ export default function VodPicker(props) {
     const vods = data?.result?.vods ?? props.vods ?? []
 
     async function handleFetch() {
-        console.log("[vod_picker] handleFetch", "authorized:", props.authorized, "key length:", props.key?.length, "key:", props.key)
+        console.log("[vod_picker] handleFetch", "authorized:", props.authorized, "authKey present:", !!props.authKey)
         if (!url.trim()) return
         setFetching(true)
         setPreview(null)
         setMessage("")
         try {
-            const res = await fetch(`${API_ROUTES.VOD_PICKER_LOOKUP}?key=${encodeURIComponent(props.key)}`, {
+            const res = await fetch(`${API_ROUTES.VOD_PICKER_LOOKUP}?key=${encodeURIComponent(props.authKey)}`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ url }),
@@ -96,7 +96,7 @@ export default function VodPicker(props) {
         if (!preview || !preview.channelAllowed) return
         setAdding(true)
         try {
-            const res = await fetch(`${API_ROUTES.VOD_PICKER_ADD}?key=${encodeURIComponent(props.key)}`, {
+            const res = await fetch(`${API_ROUTES.VOD_PICKER_ADD}?key=${encodeURIComponent(props.authKey)}`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ url }),
@@ -111,7 +111,7 @@ export default function VodPicker(props) {
                 setPreview(null)
                 setUrl("")
                 // Refresh the list from the server without losing the success message.
-                mutate(`${API_ROUTES.VOD_PICKER_LIST}?key=${encodeURIComponent(props.key)}`)
+                mutate(`${API_ROUTES.VOD_PICKER_LIST}?key=${encodeURIComponent(props.authKey)}`)
             }
         } catch {
             setMessage(lang.VodPicker.ErrorApi)
